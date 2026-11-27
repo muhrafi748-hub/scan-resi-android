@@ -1,0 +1,23 @@
+SCAN RESI — UPDATE SUARA DAN GETAR
+
+Pembaruan pada versi ini:
+- Scan IN atau Scan OUT berhasil: bunyi TIT lebih panjang dan lebih nyaring.
+- Scan gagal/ditolak (misalnya resi duplikat atau belum Scan IN): nada peringatan dua kali dan getaran.
+- Foto barcode yang gagal dibaca: nada peringatan dan getaran.
+- Riwayat Scan kini memiliki pencarian nomor resi yang bisa digabung dengan filter tanggal.
+- Ringkasan, kamera, suara, getaran, dan database tetap dipertahankan.
+
+Pemasangan:
+1. Ekstrak ZIP.
+2. Ganti index.html lama di Netlify dengan index.html dari ZIP ini.
+3. Buka ulang aplikasi dan izinkan suara jika browser memintanya.
+4. Pastikan volume media HP aktif.
+
+Catatan kompatibilitas:
+- Getaran memakai fitur vibrate browser. Umumnya bekerja di Android/Chrome; beberapa browser atau mode perangkat dapat membatasi getaran.
+- Browser biasanya baru mengizinkan suara setelah pengguna berinteraksi sekali, misalnya menekan tombol Masuk atau Simpan Scan.
+- Volume suara juga dibatasi oleh volume media perangkat.
+- APK belum dibuat, sesuai permintaan untuk mengerjakan suara dan getaran lebih dahulu.
+
+
+Pembaruan ringkasan harian: angka Total Scan IN dan Total Scan OUT hanya menghitung aktivitas pada tanggal hari ini dan otomatis kembali ke 0 saat berganti tanggal. Daftar barang yang sudah Scan IN tetapi belum Scan OUT tetap tersimpan dan tidak direset. Riwayat scan lama juga tetap tersimpan.
