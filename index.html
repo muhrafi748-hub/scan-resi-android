@@ -35,6 +35,20 @@ header,.card{border-radius:22px;padding:18px;margin:13px 0;background:white;bord
 <div id="tab-settings" class="app-section">
 <div class="card row"><div><b id="who">Pengguna</b><div id="role" class="muted"></div></div><button id="logout" class="secondary">Keluar</button></div>
 <div class="card"><h2>Pengaturan</h2><p class="muted">Pengaturan akun petugas dan sesi aplikasi.</p><p class="muted">Untuk keluar dari akun, gunakan tombol Keluar di atas.</p></div>
+<div class="card" id="premiumPanel">
+  <h2>SCAN RESI Premium</h2>
+  <p class="muted">Paket Premium dan masa aktif akun.</p>
+  <div id="premiumStatus" class="status">Memuat status Premium...</div>
+  <h3 class="section-title">Pilihan Paket</h3>
+  <div id="premiumPlans" class="stats"><div class="muted">Memuat paket...</div></div>
+  <div id="premiumNotice" class="status">Pembayaran belum diaktifkan. Jangan transfer sebelum petunjuk pembayaran resmi tersedia di aplikasi.</div>
+</div>
+<div class="card hidden" id="adminPremiumPanel">
+  <h2>Admin Premium</h2>
+  <p class="muted">Ringkasan transaksi. Aktivasi otomatis menunggu integrasi server Payment Gateway.</p>
+  <div id="adminPremiumOrders" class="status">Memuat transaksi...</div>
+</div>
+
 </div>
 <div id="tab-about" class="app-section">
 <div class="card" id="aboutPanel"><h2>Tentang SCAN RESI</h2><p class="muted">Aplikasi untuk monitoring proses Scan IN (paket masuk) dan Scan OUT (paket keluar), serta melihat riwayat pemindaian resi.</p><p class="muted">Data pemindaian disimpan melalui database Supabase.</p><p class="muted">SCAN RESI · Monitoring Scan In &amp; Scan Out</p></div>
@@ -91,7 +105,43 @@ function failureAlert(){
 }
 function msg(id,t,ok=false){$(id).textContent=t;$(id).className="status "+(ok?"ok":"bad")}
 async function profile(user){let {data,error}=await db.from("profiles").select("full_name,role,active").eq("id",user.id).maybeSingle();if(error)throw error;if(!data||!data.active)throw Error("Akun belum aktif/terdaftar di profiles. Minta admin mendaftarkan UUID akun.");currentRole=data.role;$("who").textContent=data.full_name;$("role").textContent=data.role.toUpperCase();}
-async function openApp(user){await profile(user);$("login").classList.add("hidden");$("loginHeader").classList.add("hidden");$("app").classList.remove("hidden");showTab("home");await history()}
+
+async function loadPremium(){
+  const statusEl=$("premiumStatus"), plansEl=$("premiumPlans"), noticeEl=$("premiumNotice");
+  try{
+    const {data:userData,error:userError}=await db.auth.getUser();
+    if(userError)throw userError;
+    const user=userData.user;
+    if(!user)throw Error("Silakan login kembali.");
+    const [subRes,plansRes]=await Promise.all([
+      db.from("premium_subscriptions").select("status,starts_at,expires_at").eq("user_id",user.id).maybeSingle(),
+      db.from("premium_plans").select("id,code,name,duration_days,price_idr").eq("active",true).order("duration_days")
+    ]);
+    if(subRes.error)throw subRes.error;
+    if(plansRes.error)throw plansRes.error;
+    const sub=subRes.data;
+    const active=sub&&sub.status==="active"&&sub.expires_at&&new Date(sub.expires_at)>new Date();
+    statusEl.className="status "+(active?"ok":"");
+    statusEl.textContent=active?"Status: PREMIUM aktif sampai "+new Date(sub.expires_at).toLocaleString("id-ID"):"Status: GRATIS / Premium belum aktif.";
+    plansEl.innerHTML=(plansRes.data||[]).map(p=>{
+      const price=Number(p.price_idr).toLocaleString("id-ID");
+      return `<div class="stat"><b style="font-size:20px;color:var(--ink)">${esc(p.name)}</b><span>${p.duration_days} hari</span><strong style="display:block;margin-top:8px">Rp${price}</strong></div>`;
+    }).join("")||"<div class='muted'>Belum ada paket aktif.</div>";
+    noticeEl.textContent="Informasi paket berhasil dimuat. Pembayaran belum tersedia sampai integrasi Midtrans dan notifikasi server selesai diuji.";
+    if(currentRole==="admin"){
+      $("adminPremiumPanel").classList.remove("hidden");
+      const {data:orders,error:ordersError}=await db.from("premium_orders").select("id,user_id,amount_idr,status,created_at,payment_method").order("created_at",{ascending:false}).limit(50);
+      if(ordersError)throw ordersError;
+      $("adminPremiumOrders").textContent=orders&&orders.length?orders.map(o=>`${o.status.toUpperCase()} • Rp${Number(o.amount_idr).toLocaleString("id-ID")} • ${new Date(o.created_at).toLocaleString("id-ID")} • User ${o.user_id}`).join("\\n"):"Belum ada pesanan Premium.";
+    }
+  }catch(e){
+    statusEl.className="status bad";statusEl.textContent="Gagal memuat informasi Premium: "+e.message;
+    plansEl.textContent="Paket belum dapat dimuat.";
+    noticeEl.textContent="Periksa koneksi dan izin akses tabel Premium di Supabase.";
+  }
+}
+
+async function openApp(user){await profile(user);$("login").classList.add("hidden");$("loginHeader").classList.add("hidden");$("app").classList.remove("hidden");showTab("home");await history();await loadPremium()}
 $("loginBtn").onclick=async()=>{try{let {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await openApp(data.user)}catch(e){msg("loginMsg",e.message)}};
 $("logout").onclick=async()=>{if(scanner&&scanner.isScanning)await scanner.stop();await db.auth.signOut();$("app").classList.add("hidden");$("login").classList.remove("hidden")};
 function explain(s){return ({OK:"Berhasil! Status resi sudah diperbarui.",DUPLICATE_IN:"DITOLAK: resi sudah pernah SCAN IN.",DUPLICATE_OUT:"DITOLAK: resi sudah pernah SCAN OUT.",IN_REQUIRED:"DITOLAK: resi belum pernah SCAN IN.",INVALID:"Nomor resi atau jenis scan tidak valid.",NOT_AUTHORIZED:"Akun tidak aktif atau belum terdaftar."})[s]||("Respons: "+s)}
