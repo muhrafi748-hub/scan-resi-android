@@ -1,0 +1,32 @@
+
+name: Build SCAN RESI APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          unzip -o scan-resi-android-starter.zip
+          cd scan-resi-android-starter
+          npm install
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SCAN-RESI-APK
+          path: scan-resi-android-starter/android/app/build/outputs/apk/debug/app-debug.apk
