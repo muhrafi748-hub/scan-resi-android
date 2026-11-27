@@ -4,7 +4,8 @@ name: Build SCAN RESI APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
@@ -14,14 +15,36 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract project ZIP
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Extract project
         run: |
           unzip -o scan-resi-android-starter.zip
-          cd scan-resi-android-starter
-          npm install
-          npx cap add android
-          npx cap sync android
-          cd android
+
+      - name: Install dependencies
+        working-directory: scan-resi-android-starter
+        run: npm install
+
+      - name: Create Android project
+        working-directory: scan-resi-android-starter
+        run: npx cap add android
+
+      - name: Sync application
+        working-directory: scan-resi-android-starter
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: scan-resi-android-starter/android
+        run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
