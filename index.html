@@ -1,47 +1,64 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#71877d"><title>SCAN RESI</title>
 <style>
+:root{--blue:#3977dc;--blue-soft:#eaf1ff;--green:#21966b;--green-soft:#e8f6f0;--peach:#fff1e6;--ink:#172746;--muted:#66748b;--line:#e3eaf4}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#f5f8fd;color:var(--ink)}.wrap{max-width:980px;margin:auto;padding:14px}
+header,.card{border-radius:22px;padding:18px;margin:13px 0;background:white;border:1px solid var(--line);box-shadow:0 5px 18px rgba(39,69,115,.05)}header{background:linear-gradient(115deg,#2864c8,#6795e5);color:white;border:0;padding:24px}h1{margin:0;font-size:clamp(25px,5vw,36px);letter-spacing:.3px}header p{font-size:14px;color:#e8f0ff;margin:5px 0 0}.muted{font-size:13px;color:var(--muted)}label{display:block;font-weight:650;margin:12px 0 5px}input,select,button{width:100%;padding:12px;border:1px solid #d5deeb;border-radius:12px;font:inherit;color:var(--ink);background:white}button{background:var(--blue);color:white;border:0;font-weight:700;margin-top:10px;cursor:pointer}.secondary{background:#edf3ff;color:#315eaa}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.hidden{display:none}.status{padding:11px;border-radius:12px;background:#eef3fa;margin-top:10px;white-space:pre-wrap;font-size:13px}.ok{background:#e8f6ef;color:#176b4c}.bad{background:#fff0ef;color:#991b1b}table{width:100%;font-size:13px;border-collapse:collapse;min-width:690px}td,th{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#f2f5fb;color:#586780;font-weight:700}#reader{width:100%;overflow:hidden}footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}#searchResi{margin-bottom:8px}.pending-summary{background:var(--peach);border:1px solid #ffe0ca;border-radius:16px;padding:16px;margin:12px 0}.pending-summary b{font-size:30px;display:block;color:#c74b40}.pending-summary span{font-size:13px;color:#8a6557}.soft-panel{background:#f7f9fd;border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}.scan-photo{display:block;margin-top:8px}.scan-photo input{background:#f8faf7}.small-note{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{border:1px solid var(--line);border-radius:16px;padding:15px;background:var(--blue-soft)}.stat.out{background:var(--green-soft);border-color:#ccebdd}.stat b{display:block;font-size:28px;color:#245db5}.stat.out b{color:#18835c}.stat span{font-size:13px;color:var(--muted)}.pending-card{background:linear-gradient(110deg,#fff4e9,#fffaf5);border-color:#ffe5d2}.section-title{margin:0 0 8px;font-size:19px}.table-wrap{overflow-x:auto;border-radius:14px}.tag{display:inline-block;border-radius:20px;padding:5px 9px;font-size:12px;font-weight:700}.tag-out{background:#e4f5ed;color:#16845b}.tag-pending{background:#e8f0ff;color:#2865c5}
+@media(min-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:20px}}
 
-:root{--blue:#6685ad;--blue-soft:#eaf0f8;--green:#739b89;--green-soft:#eaf2ee;--peach:#fff2e8;--ink:#26364b;--muted:#718096;--line:#e5eaf0;--surface:#fff;--page:#f6f8fb}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:var(--page);color:var(--ink)}
-.wrap{max-width:980px;margin:auto;padding:14px 14px 28px}
-header,.card{border-radius:22px;padding:18px;margin:13px 0;background:var(--surface);border:1px solid var(--line);box-shadow:0 5px 20px rgba(54,76,105,.045)}
-header{background:linear-gradient(120deg,#718eae,#91a8c2);color:#fff;border:0;padding:24px 22px;box-shadow:0 8px 22px rgba(86,113,148,.14)}
-h1{margin:0;font-size:clamp(25px,5vw,36px);letter-spacing:.2px;font-weight:750}header p{font-size:14px;color:#f1f5fa;margin:5px 0 0}
-h2{font-size:20px;margin:0 0 12px;color:var(--ink)}.section-title{margin:0 0 8px;font-size:19px}.muted{font-size:13px;color:var(--muted)}
-label{display:block;font-weight:650;margin:12px 0 5px;color:#53647a}
-input,select,button{width:100%;padding:12px;border:1px solid #dce3eb;border-radius:13px;font:inherit;color:var(--ink);background:#fff}
-input:focus,select:focus{outline:2px solid #cbd9e9;border-color:#91a8c2}
-button{background:#718eae;color:white;border:0;font-weight:700;margin-top:10px;cursor:pointer;transition:filter .15s ease,transform .15s ease}button:active{transform:translateY(1px)}button:disabled{opacity:.6;cursor:not-allowed}
-.secondary{background:#edf2f7;color:#536d8e;border:1px solid #e0e7ef}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1;min-width:0}.hidden{display:none}
-.status{padding:11px 13px;border-radius:13px;background:#f1f4f8;margin-top:10px;white-space:pre-wrap;font-size:13px;color:#607087}.ok{background:#edf5f0;color:#4c7964}.bad{background:#fbefed;color:#a45f58}
-table{width:100%;font-size:13px;border-collapse:collapse;min-width:690px}td,th{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#f3f5f8;color:#68788d;font-weight:700}
-#reader{width:100%;overflow:hidden}footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}#searchResi{margin-bottom:8px}
-.pending-summary{background:var(--peach);border:1px solid #f5e3d6;border-radius:17px;padding:16px;margin:12px 0}.pending-summary b{font-size:30px;display:block;color:#b8755f}.pending-summary span{font-size:13px;color:#927568}
-.soft-panel{background:#f7f8fb;border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}.scan-photo{display:block;margin-top:8px}.scan-photo input{background:#f8fafb}.small-note{font-size:12px;color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{border:1px solid #dfe7f1;border-radius:17px;padding:16px;background:var(--blue-soft)}.stat.out{background:var(--green-soft);border-color:#dce9e2}
-.stat b{display:block;font-size:30px;color:#617fa5}.stat.out b{color:#668b79}.stat span{font-size:13px;color:var(--muted)}
-.pending-card{background:linear-gradient(110deg,#fff8f2,#fffdfb);border-color:#f3e6dc}.table-wrap{overflow-x:auto;border-radius:14px}
-.tag{display:inline-block;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:700}.tag-out{background:#e8f2ec;color:#628a75}.tag-pending{background:#edf1f8;color:#6682a8}
-#app>.card:first-child{background:#fff}#app>.card{scroll-margin-top:12px}
-@media(min-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:20px 20px 30px}}
-@media(max-width:420px){.wrap{padding:9px}.card{padding:15px;border-radius:19px}header{padding:21px 18px}.row{gap:7px}.stat{padding:13px}.stat b{font-size:27px}}
+/* Navigasi bawah empat menu */
+#app{padding-bottom:92px}
+.app-section{display:none}
+.app-section.active{display:block}
+.bottom-nav{position:fixed;z-index:999;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e2e8f0;box-shadow:0 -5px 18px rgba(39,60,90,.07);backdrop-filter:blur(12px)}
+.bottom-nav button{margin:0;padding:7px 2px 5px;border:0;border-radius:12px;background:transparent;color:#7b8798;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;min-height:55px}
+.bottom-nav button .nav-icon{font-size:22px;line-height:1.15}
+.bottom-nav button.active{color:#6685ad;background:#edf2f9}
+.bottom-nav button:focus-visible{outline:2px solid #91a8c2;outline-offset:2px}
+#aboutPanel p{line-height:1.6}
+@media(min-width:700px){.bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(100%,980px);border-left:1px solid #e2e8f0;border-right:1px solid #e2e8f0;border-radius:16px 16px 0 0}}
 
 </style></head><body><div class="wrap">
-<header><h1>SCAN RESI</h1><p>Monitoring Scan IN &amp; Scan OUT</p></header>
+<header id="loginHeader"><h1>SCAN RESI</h1><p>Monitoring Scan In &amp; Scan Out</p></header>
 <section id="login" class="card"><h2>Masuk Petugas</h2><label>Email</label><input id="email" type="email" placeholder="Email akun"><label>Password</label><input id="password" type="password" placeholder="Password"><button id="loginBtn">Masuk</button><div id="loginMsg" class="status">Gunakan akun yang sudah dibuat di Supabase.</div></section>
 <section id="app" class="hidden">
-<div class="card row"><div><b id="who">Pengguna</b><div id="role" class="muted"></div></div><button id="logout" class="secondary">Keluar</button></div>
-<div class="card"><h2 class="section-title">Ringkasan Scan Hari Ini</h2><div class="stats"><div class="stat"><b id="totalIn">0</b><span>Total Scan IN · Paket Masuk</span></div><div class="stat out"><b id="totalOut">0</b><span>Total Scan OUT · Paket Keluar</span></div></div></div>
-<div class="card"><h2>Input Scan Resi</h2><label>Jenis scan</label><select id="kind"><option value="IN">IN — Barang masuk</option><option value="OUT">OUT — Sudah di-packing / Barang keluar</option></select><label>Nomor resi</label><input id="resi" maxlength="120" placeholder="Ketik nomor atau scan barcode"><button id="save">Simpan Scan</button><div id="msg" class="status">SCAN OUT hanya bisa setelah SCAN IN. Daftar di bawah menampilkan resi yang belum Scan OUT.</div></div>
-<div class="card"><h2>Scan Barcode</h2><p class="muted">Izinkan akses kamera. Kamera membutuhkan alamat HTTPS.</p><div id="reader"></div><button id="start" class="secondary">Mulai kamera</button><button id="stop" class="secondary">Matikan kamera</button><div class="soft-panel"><b>Foto Scan Pintar</b><p class="small-note">Ambil foto atau pilih gambar label resi. Sistem akan mencoba membaca barcode/QR dari foto.</p><label class="scan-photo" for="photoScan">Pilih / foto label resi</label><input id="photoScan" type="file" accept="image/*" capture="environment"><div id="photoMsg" class="status">Belum ada foto yang diproses.</div></div></div>
+<div id="tab-home" class="app-section active">
+<header><h1>SCAN RESI</h1><p>Monitoring Scan IN &amp; Scan OUT</p></header>
+<div class="card"><h2 class="section-title">Ringkasan Scan</h2><div class="stats"><div class="stat"><b id="totalIn">0</b><span>Total Scan IN · Paket Masuk</span></div><div class="stat out"><b id="totalOut">0</b><span>Total Scan OUT · Paket Keluar</span></div></div></div>
+<div class="card"><h2>Scan Resi</h2><label>Jenis scan</label><select id="kind"><option value="IN">IN — Barang masuk</option><option value="OUT">OUT — Sudah di-packing / Barang keluar</option></select><label>Nomor resi</label><input id="resi" maxlength="120" placeholder="Ketik nomor atau scan barcode"><button id="save">Simpan Scan</button><div id="msg" class="status">SCAN OUT hanya bisa setelah SCAN IN. Daftar di bawah menampilkan resi yang belum Scan OUT.</div></div>
+<div class="card"><h2>Kamera Barcode</h2><p class="muted">Izinkan akses kamera. Kamera membutuhkan alamat HTTPS.</p><div id="reader"></div><button id="start" class="secondary">Mulai kamera</button><button id="stop" class="secondary">Matikan kamera</button><div class="soft-panel"><b>Foto Scan Pintar</b><p class="small-note">Ambil foto atau pilih gambar label resi. Sistem akan mencoba membaca barcode/QR dari foto.</p><label class="scan-photo" for="photoScan">Pilih / foto label resi</label><input id="photoScan" type="file" accept="image/*" capture="environment"><div id="photoMsg" class="status">Belum ada foto yang diproses.</div></div></div>
 <div class="card pending-card"><div class="row"><h2>Barang Belum Scan OUT</h2><button id="refresh" class="secondary">Muat ulang</button></div><div class="pending-summary"><b id="pendingCount">0</b><span>Jumlah resi Scan IN hari ini yang belum Scan OUT</span></div><button id="togglePending" class="secondary">Lihat selengkapnya</button><div id="pendingDetails" class="hidden"><label for="searchResi">Cari nomor resi</label><input id="searchResi" type="search" placeholder="Ketik nomor resi..."><div style="overflow:auto"><table><thead><tr><th>Nomor resi</th><th>Tanggal &amp; jam Scan IN</th></tr></thead><tbody id="pendingRows"></tbody></table></div></div><div id="pendingMsg" class="status">Daftar barang yang belum Scan OUT akan tampil di sini.</div></div>
-<div class="card"><div class="row"><div><h2 class="section-title">Riwayat Scan</h2><p class="muted">Satu nomor resi ditampilkan satu baris. Riwayat barang yang sudah keluar tetap tersimpan.</p></div><div><label for="historyDate">Tanggal riwayat</label><input id="historyDate" type="date"></div></div><div style="margin:10px 0"><label for="historySearch">Cari nomor resi</label><input id="historySearch" type="search" placeholder="Ketik nomor resi yang ingin dicari..."></div><div class="soft-panel"><b id="dailyOutCount">0 paket keluar pada tanggal ini</b></div><div class="table-wrap"><table><thead><tr><th>No</th><th>No Resi</th><th>Tanggal</th><th>Jam Scan IN</th><th>Jam Scan OUT</th><th>Status</th></tr></thead><tbody id="historyRows"></tbody></table></div><div id="historyMsg" class="status">Riwayat scan akan tampil di sini.</div></div></section>
+</div>
+<div id="tab-report" class="app-section">
+<div class="card"><div class="row"><div><h2 class="section-title">Riwayat Scan</h2><p class="muted">Satu nomor resi ditampilkan satu baris. Riwayat barang yang sudah keluar tetap tersimpan.</p></div><div><label for="historyDate">Tanggal riwayat</label><input id="historyDate" type="date"></div></div><div style="margin:10px 0"><label for="historySearch">Cari nomor resi</label><input id="historySearch" type="search" placeholder="Ketik nomor resi yang ingin dicari..."></div><div class="soft-panel"><b id="dailyOutCount">0 paket keluar pada tanggal ini</b></div><div class="table-wrap"><table><thead><tr><th>No</th><th>No Resi</th><th>Tanggal</th><th>Jam Scan IN</th><th>Jam Scan OUT</th><th>Status</th></tr></thead><tbody id="historyRows"></tbody></table></div><div id="historyMsg" class="status">Riwayat scan akan tampil di sini.</div></div>
+</div>
+<div id="tab-settings" class="app-section">
+<div class="card row"><div><b id="who">Pengguna</b><div id="role" class="muted"></div></div><button id="logout" class="secondary">Keluar</button></div>
+<div class="card"><h2>Pengaturan</h2><p class="muted">Pengaturan akun petugas dan sesi aplikasi.</p><p class="muted">Untuk keluar dari akun, gunakan tombol Keluar di atas.</p></div>
+</div>
+<div id="tab-about" class="app-section">
+<div class="card" id="aboutPanel"><h2>Tentang SCAN RESI</h2><p class="muted">Aplikasi untuk monitoring proses Scan IN (paket masuk) dan Scan OUT (paket keluar), serta melihat riwayat pemindaian resi.</p><p class="muted">Data pemindaian disimpan melalui database Supabase.</p><p class="muted">SCAN RESI · Monitoring Scan In &amp; Scan Out</p></div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Navigasi utama">
+<button type="button" class="active" data-tab="home"><span class="nav-icon">⌂</span><span>Beranda</span></button>
+<button type="button" data-tab="report"><span class="nav-icon">▥</span><span>Laporan</span></button>
+<button type="button" data-tab="settings"><span class="nav-icon">⚙</span><span>Pengaturan</span></button>
+<button type="button" data-tab="about"><span class="nav-icon">ⓘ</span><span>Tentang</span></button>
+</nav>
+</section>
 <footer>SCAN RESI • Simpan data melalui database Supabase</footer></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/html5-qrcode"></script><script>
 const SUPABASE_URL="https://igfegwccjjypadmnfdaf.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_1rxlbCPGjkRUJ7CPLnEooA_ed_7cqxb";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-const $=id=>document.getElementById(id);let scanner=null;let currentRole="";let allResiRows=[];let scanAudioContext=null;
+const $=id=>document.getElementById(id);
+function showTab(name){
+  document.querySelectorAll(".app-section").forEach(el=>el.classList.toggle("active",el.id==="tab-"+name));
+  document.querySelectorAll("#bottomNav button").forEach(btn=>btn.classList.toggle("active",btn.dataset.tab===name));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("#bottomNav button").forEach(btn=>btn.addEventListener("click",()=>showTab(btn.dataset.tab)));
+let scanner=null;let currentRole="";let allResiRows=[];let scanAudioContext=null;
 function playScanTone(frequency,duration,volume,type="sine"){
   try{
     const AudioCtx=window.AudioContext||window.webkitAudioContext;
@@ -74,7 +91,7 @@ function failureAlert(){
 }
 function msg(id,t,ok=false){$(id).textContent=t;$(id).className="status "+(ok?"ok":"bad")}
 async function profile(user){let {data,error}=await db.from("profiles").select("full_name,role,active").eq("id",user.id).maybeSingle();if(error)throw error;if(!data||!data.active)throw Error("Akun belum aktif/terdaftar di profiles. Minta admin mendaftarkan UUID akun.");currentRole=data.role;$("who").textContent=data.full_name;$("role").textContent=data.role.toUpperCase();}
-async function openApp(user){await profile(user);$("login").classList.add("hidden");$("app").classList.remove("hidden");await history()}
+async function openApp(user){await profile(user);$("login").classList.add("hidden");$("loginHeader").classList.add("hidden");$("app").classList.remove("hidden");showTab("home");await history()}
 $("loginBtn").onclick=async()=>{try{let {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await openApp(data.user)}catch(e){msg("loginMsg",e.message)}};
 $("logout").onclick=async()=>{if(scanner&&scanner.isScanning)await scanner.stop();await db.auth.signOut();$("app").classList.add("hidden");$("login").classList.remove("hidden")};
 function explain(s){return ({OK:"Berhasil! Status resi sudah diperbarui.",DUPLICATE_IN:"DITOLAK: resi sudah pernah SCAN IN.",DUPLICATE_OUT:"DITOLAK: resi sudah pernah SCAN OUT.",IN_REQUIRED:"DITOLAK: resi belum pernah SCAN IN.",INVALID:"Nomor resi atau jenis scan tidak valid.",NOT_AUTHORIZED:"Akun tidak aktif atau belum terdaftar."})[s]||("Respons: "+s)}
